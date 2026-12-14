@@ -1,6 +1,6 @@
 import os
 import json
-import importlib.util
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -10,8 +10,11 @@ except ImportError:
     def load_dotenv(*args, **kwargs):
         return False
 
-load_dotenv()
+ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+load_dotenv(ENV_PATH) or load_dotenv()
 api_key = os.getenv("GEMINI_API_KEY")
+if not api_key:
+    raise RuntimeError(f"GEMINI_API_KEY is not set. Add it to {ENV_PATH} or your environment.")
 
 url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}

@@ -1,10 +1,12 @@
 import os
 import json
 import time
+from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+load_dotenv(ENV_PATH) or load_dotenv()
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL = "gemini-2.5-flash"  # check the current name in Google's docs
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -12,6 +14,8 @@ URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generate
 
 def ask_llm(prompt, system=None, temperature=0.2, schema=None, retries=3):
     """Send a prompt to Gemini. Returns text, or a dict if a schema is given."""
+    if not API_KEY:
+        raise RuntimeError(f"GEMINI_API_KEY is not set. Add it to {ENV_PATH} or your environment.")
     headers = {"x-goog-api-key": API_KEY, "Content-Type": "application/json"}
     config = {"temperature": temperature}
     if schema:
@@ -30,9 +34,10 @@ def ask_llm(prompt, system=None, temperature=0.2, schema=None, retries=3):
         r = requests.post(URL, headers=headers, json=body, timeout=60)
         if r.status_code == 429:
             last_error = r.text
-            wait = 15 * (attempt + 1)          # 15s, 30s, 45s, 60s
-            print(f"Rate limited (429). Waiting {wait}s...")
-            time.sleep(wait)
+            if attempt < retries - 1:
+                wait = 15 * (attempt + 1)          # 15s, 30s, 45s
+                print(f"Rate limited (429). Waiting {wait}s...")
+                time.sleep(wait)
             continue
         if r.status_code != 200:
             raise RuntimeError(f"API error {r.status_code}: {r.text[:300]}")

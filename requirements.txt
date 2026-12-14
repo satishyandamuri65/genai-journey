@@ -1,0 +1,8 @@
+# Environment & HTTP
+python-dotenv==1.2.4
+requests==2.34.2
+
+# Embeddings, Vector Math & Local Vector Store
+numpy==2.5.4
+sentence-transformers==6.2.0
+chromadb==1.5.9

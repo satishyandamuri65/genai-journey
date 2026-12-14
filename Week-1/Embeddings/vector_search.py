@@ -17,14 +17,6 @@ DOCS = [
 model = SentenceTransformer("all-MiniLM-L6-v2")
 doc_emb = model.encode(DOCS, normalize_embeddings=True)   # shape: (10, 384)
 
-
-def search(query, k=3):
-    q = model.encode(query, normalize_embeddings=True)    # shape: (384,)
-    scores = doc_emb @ q                                  # one score per document
-    top = np.argsort(-scores)[:k]                         # indices of the k best
-    return [(DOCS[i], float(scores[i])) for i in top]
-
-
 MIN_SCORE = 0.3   # tune on your own data
 
 

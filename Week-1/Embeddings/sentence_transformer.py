@@ -13,4 +13,3 @@ for i, a in enumerate(texts):
     for j, b in enumerate(texts):
         if i < j:
             print(f"{a!r} vs {b!r}: {scores[i][j].item():.2f}")
-            
